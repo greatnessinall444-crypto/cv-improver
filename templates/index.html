@@ -1,99 +1,158 @@
  <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CV Improver AI</title>
-    <link rel="manifest" href="/static/manifest.json">
-    <meta name="theme-color" content="#2563eb">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Improver AI</title>
+  <link rel="manifest" href="/manifest.json" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f3f6fb; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #1d4ed8; color: #fff; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    header h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    header span { font-size: 0.8rem; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; }
+    .container { max-width: 1150px; width: 100%; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; }
+    @media (max-width: 820px) { .container { grid-template-columns: 1fr; } }
+    .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; gap: 14px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .card-header h2 { font-size: 1.05rem; font-weight: 600; color: #0f172a; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 500px) { .controls { grid-template-columns: 1fr; } }
+    input, select, textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 0.92rem; color: #0f172a; background: #f8fafc; transition: border-color 0.2s; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #2563eb; background: #fff; }
+    textarea { min-height: 330px; resize: vertical; line-height: 1.55; }
+    .output-box { min-height: 390px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; font-size: 0.92rem; line-height: 1.6; white-space: pre-wrap; overflow-y: auto; flex: 1; color: #1e293b; }
+    .placeholder-text { color: #94a3b8; }
+    .btn-primary { background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 13px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+    .btn-secondary { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 7px; padding: 6px 12px; font-size: 0.85rem; font-weight: 500; cursor: pointer; }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .actions { display: flex; gap: 8px; }
+    .privacy-note { font-size: 0.78rem; color: #64748b; text-align: center; padding: 12px 16px 20px; }
+    .error-msg { color: #dc2626; font-weight: 500; }
+  </style>
 </head>
-<body class="bg-slate-50 min-h-screen text-slate-800">
-    <!-- Header -->
-    <header class="bg-blue-600 text-white shadow-md p-4 sticky top-0 z-10">
-        <div class="max-w-5xl mx-auto flex justify-between items-center">
-            <h1 class="text-xl font-bold flex items-center gap-2">
-                🚀 CV Improver AI
-            </h1>
-            <button id="installBtn" class="hidden bg-white text-blue-600 px-3 py-1.5 rounded-lg font-medium text-sm hover:bg-blue-50 transition">
-                Install App
-            </button>
+<body>
+  <header>
+    <h1>🚀 CV Improver AI</h1>
+    <span>ATS-Optimized</span>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="card-header">
+        <h2>Paste Original CV</h2>
+        <button type="button" class="btn-secondary" onclick="loadSample()">Try Sample CV</button>
+      </div>
+
+      <div class="controls">
+        <input type="text" id="targetRole" placeholder="Target Role (e.g. Data Analyst, Admin Officer)" />
+        <select id="tone">
+          <option value="Professional & ATS-Friendly">ATS-Friendly & Professional</option>
+          <option value="Entry-Level / Graduate">Entry-Level / Graduate</option>
+          <option value="Executive & Leadership">Executive & Leadership</option>
+          <option value="Tech & Software">Tech & Software</option>
+        </select>
+      </div>
+
+      <textarea id="cvInput" placeholder="Paste your current CV or work experience here..."></textarea>
+
+      <button type="button" id="improveBtn" class="btn-primary" onclick="improveCV()">Improve CV</button>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Improved CV</h2>
+        <div class="actions">
+          <button type="button" class="btn-secondary" onclick="copyCV()">📋 Copy</button>
+          <button type="button" class="btn-secondary" onclick="downloadCV()">💾 Download</button>
         </div>
-    </header>
+      </div>
 
-    <!-- Main Content -->
-    <main class="max-w-5xl mx-auto p-4 md:p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Input Section -->
-        <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-            <h2 class="text-lg font-semibold mb-4 text-slate-700">Paste Original CV</h2>
-            <textarea id="originalCv" class="w-full h-80 p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none" placeholder="Paste your CV content here..."></textarea>
-            <button onclick="improveCV()" class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-lg transition shadow">
-                Improve CV
-            </button>
-        </section>
+      <div id="outputBox" class="output-box"><span class="placeholder-text">Your polished, ATS-ready CV will appear here...</span></div>
+    </section>
+  </main>
 
-        <!-- Output Section -->
-        <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="text-lg font-semibold text-slate-700">Improved CV</h2>
-                <div class="flex gap-2">
-                    <button onclick="copyCV()" class="px-3 py-1.5 text-sm bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg font-medium transition">
-                        📋 Copy
-                    </button>
-                    <button onclick="downloadCV()" class="px-3 py-1.5 text-sm bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg font-medium transition">
-                        💾 Download
-                    </button>
-                </div>
-            </div>
-            <textarea id="improvedCv" class="w-full h-80 p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none bg-slate-50" readonly placeholder="Your improved CV will appear here..."></textarea>
-        </section>
-    </main>
+  <div class="privacy-note">
+    Privacy Notice: Your CV text is processed securely to generate improvements and is not permanently stored. Always review AI edits before applying.
+  </div>
 
-    <script>
-        function improveCV() {
-            const input = document.getElementById('originalCv').value;
-            if (!input.trim()) return alert('Please enter your CV text first!');
-            document.getElementById('improvedCv').value = "Processing your CV...\n\n(Connect your backend logic here to return improved text)";
-        }
+  <script>
+    let latestImprovedCV = "";
 
-        function copyCV() {
-            const output = document.getElementById('improvedCv');
-            if (!output.value) return;
-            navigator.clipboard.writeText(output.value);
-            alert('Copied to clipboard!');
-        }
+    function loadSample() {
+      document.getElementById("targetRole").value = "Administrative & Operations Officer";
+      document.getElementById("tone").value = "Entry-Level / Graduate";
+      document.getElementById("cvInput").value =
+`EMMANUEL ADEYEMI
+Abuja, Nigeria | +234 800 000 0000 | emmanuel@email.com
 
-        function downloadCV() {
-            const text = document.getElementById('improvedCv').value;
-            if (!text) return;
-            const blob = new Blob([text], { type: 'text/plain' });
-            const anchor = document.createElement('a');
-            anchor.download = 'Improved_CV.txt';
-            anchor.href = window.URL.createObjectURL(blob);
-            anchor.click();
-        }
+WORKING EXPERIENCE
+Sunshine International Academy - Class Teacher & Admin Support (2023 - 2024)
+- Taught mathematics to secondary students
+- Helped the principal type letters and keep student records in Excel
+- Organized exam timetables
 
-        // PWA Install Prompt Handler
-        let deferredPrompt;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            document.getElementById('installBtn').classList.remove('hidden');
+EDUCATION
+B.Sc. Mathematics - University of Abuja
+
+SKILLS
+Microsoft Word, Excel, Python basics, Communication`;
+    }
+
+    async function improveCV() {
+      const cvText = document.getElementById("cvInput").value.trim();
+      const targetRole = document.getElementById("targetRole").value.trim();
+      const tone = document.getElementById("tone").value;
+      const btn = document.getElementById("improveBtn");
+      const outputBox = document.getElementById("outputBox");
+
+      if (!cvText) {
+        outputBox.innerHTML = '<span class="error-msg">Please paste your CV text first (or click "Try Sample CV").</span>';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Improving your CV...";
+      outputBox.innerHTML = '<span class="placeholder-text">Analyzing and rewriting your CV for maximum impact...</span>';
+
+      try {
+        const res = await fetch("/improve", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cv_text: cvText, target_role: targetRole, tone: tone })
         });
 
-        document.getElementById('installBtn').addEventListener('click', () => {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then(() => {
-                    deferredPrompt = null;
-                    document.getElementById('installBtn').classList.add('hidden');
-                });
-            }
-        });
-    </script>
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          outputBox.innerHTML = `<span class="error-msg">${data.error || "Something went wrong."}</span>`;
+        } else {
+          latestImprovedCV = data.improved_cv;
+          outputBox.textContent = latestImprovedCV;
+        }
+      } catch (err) {
+        outputBox.innerHTML = '<span class="error-msg">Network error. If Render was sleeping, wait 30 seconds and click Improve CV again.</span>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Improve CV";
+      }
+    }
+
+    function copyCV() {
+      if (!latestImprovedCV) return alert("Generate an improved CV first!");
+      navigator.clipboard.writeText(latestImprovedCV);
+      alert("Improved CV copied to clipboard!");
+    }
+
+    function downloadCV() {
+      if (!latestImprovedCV) return alert("Generate an improved CV first!");
+      const blob = new Blob([latestImprovedCV], { type: "text/plain;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "Improved_CV.txt";
+      link.click();
+    }
+  </script>
 </body>
 </html>
